@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Text-Based Music Recommendation System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --dark-color: #1e293b;
+            --light-bg: #f8fafc;
+            --card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--light-bg);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.75rem;
+        }
+
+        .header-title h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .header-title p {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .btn-back {
+            background: white;
+            color: var(--dark-color);
+            border: 2px solid #e2e8f0;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card-mini {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s;
+        }
+
+        .stat-card-mini:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        .stat-icon-mini {
+            width: 56px;
+            height: 56px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon-mini.primary {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        .stat-icon-mini.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .stat-icon-mini.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .stat-icon-mini.info {
+            background: rgba(6, 182, 212, 0.1);
+            color: #06b6d4;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+
+        /* Chart Cards */
+        .chart-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            height: 100%;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--light-bg);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 1.25rem;
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .chart-subtitle {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+        }
+
+        /* Insights Section */
+        .insights-section {
+            margin-top: 2rem;
+        }
+
+        .insight-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .insight-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .insight-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--light-bg);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+        }
+
+        .insight-title {
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 1rem;
+        }
+
+        .insight-content {
+            color: #475569;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs-custom {
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 2rem;
+        }
+
+        .nav-tabs-custom .nav-link {
+            border: none;
+            color: #64748b;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .nav-tabs-custom .nav-link:hover {
+            color: var(--primary-color);
+            border-bottom-color: transparent;
+        }
+
+        .nav-tabs-custom .nav-link.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            background: transparent;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-title h1 {
+                font-size: 1.5rem;
+            }
+
+            .chart-wrapper {
+                height: 300px;
+            }
+
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-title">
+            <div class="header-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div>
+                <h1>Analytics Dashboard</h1>
+                <p>Comprehensive emotional insights and trends</p>
+            </div>
+        </div>
+        <a href="/" class="btn-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Home
+        </a>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+        <div class="stat-card-mini">
+            <div class="stat-icon-mini primary">
+                <i class="bi bi-bar-chart-fill"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">Total Analyses</div>
+                <div class="stat-value">247</div>
+            </div>
+        </div>
+
+        <div class="stat-card-mini">
+            <div class="stat-icon-mini success">
+                <i class="bi bi-emoji-smile-fill"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">Most Common</div>
+                <div class="stat-value">Joy</div>
+            </div>
+        </div>
+
+        <div class="stat-card-mini">
+            <div class="stat-icon-mini warning">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">Avg Intensity</div>
+                <div class="stat-value">7.2</div>
+            </div>
+        </div>
+
+        <div class="stat-card-mini">
+            <div class="stat-icon-mini info">
+                <i class="bi bi-calendar-week"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">This Week</div>
+                <div class="stat-value">18</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row">
+        <!-- Emotion Distribution Chart -->
+        <div class="col-lg-6 mb-4">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-icon">
+                        <i class="bi bi-pie-chart-fill"></i>
+                    </div>
+                    <div>
+                        <h3 class="chart-title">Emotion Distribution</h3>
+                        <p class="chart-subtitle">Overall emotion frequency analysis</p>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Intensity Trend Chart -->
+        <div class="col-lg-6 mb-4">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-icon">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                    <div>
+                        <h3 class="chart-title">Intensity Trend</h3>
+                        <p class="chart-subtitle">Average intensity levels over time</p>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Insights Section -->
+    <div class="insights-section">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--dark-color); margin-bottom: 1.5rem;">
+            <i class="bi bi-lightbulb-fill" style="color: var(--primary-color);"></i>
+            Key Insights
+        </h2>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <div class="insight-icon">
+                            <i class="bi bi-arrow-up-circle-fill"></i>
+                        </div>
+                        <div class="insight-title">Positive Trend Detected</div>
+                    </div>
+                    <div class="insight-content">
+                        Your emotional intensity has been gradually increasing over the past week, showing more engagement with your feelings.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="insight-card" style="border-left-color: #10b981;">
+                    <div class="insight-header">
+                        <div class="insight-icon" style="color: #10b981;">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div class="insight-title">Consistent Pattern</div>
+                    </div>
+                    <div class="insight-content">
+                        You tend to experience more positive emotions during weekdays, with peak emotional wellness on Wednesdays.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="insight-card" style="border-left-color: #f59e0b;">
+                    <div class="insight-header">
+                        <div class="insight-icon" style="color: #f59e0b;">
+                            <i class="bi bi-star-fill"></i>
+                        </div>
+                        <div class="insight-title">Emotional Diversity</div>
+                    </div>
+                    <div class="insight-content">
+                        Your emotional spectrum is well-balanced, indicating healthy emotional awareness and expression.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="insight-card" style="border-left-color: #06b6d4;">
+                    <div class="insight-header">
+                        <div class="insight-icon" style="color: #06b6d4;">
+                            <i class="bi bi-music-note-beamed"></i>
+                        </div>
+                        <div class="insight-title">Music Engagement</div>
+                    </div>
+                    <div class="insight-content">
+                        Your music recommendations have shown 85% alignment with your emotional states, helping improve mood regulation.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Chart Configuration
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#64748b';
+
+    // Bar Chart - Emotion Distribution
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ labels_bar | safe }},
+            datasets: [{
+                label: 'Number of Occurrences',
+                data: {{ values_bar | safe }},
+                backgroundColor: [
+                    'rgba(245, 158, 11, 0.8)',   // Joy - yellow/orange
+                    'rgba(6, 182, 212, 0.8)',     // Sadness - cyan
+                    'rgba(239, 68, 68, 0.8)',     // Anger - red
+                    'rgba(139, 92, 246, 0.8)',    // Fear - purple
+                    'rgba(236, 72, 153, 0.8)',    // Love - pink
+                    'rgba(249, 115, 22, 0.8)'     // Surprise - orange
+                ],
+                borderRadius: 8,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                    padding: 12,
+                    cornerRadius: 8,
+                    titleFont: {
+                        size: 14,
+                        weight: '600'
+                    },
+                    bodyFont: {
+                        size: 13
+                    },
+                    callbacks: {
+                        label: function(context) {
+                            return ' ' + context.parsed.y + ' times';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            size: 12,
+                            weight: '600'
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#f1f5f9',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        font: {
+                            size: 12
+                        },
+                        padding: 8
+                    }
+                }
+            }
+        }
+    });
+
+    // Line Chart - Intensity Trend
+    const lineCtx = document.getElementById('lineChart').getContext('2d');
+    new Chart(lineCtx, {
+        type: 'line',
+        data: {
+            labels: {{ labels_line | safe }},
+            datasets: [{
+                label: 'Average Intensity',
+                data: {{ values_line | safe }},
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: '#667eea',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointHoverRadius: 7,
+                pointHoverBackgroundColor: '#667eea',
+                pointHoverBorderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                    padding: 12,
+                    cornerRadius: 8,
+                    titleFont: {
+                        size: 14,
+                        weight: '600'
+                    },
+                    bodyFont: {
+                        size: 13
+                    },
+                    callbacks: {
+                        label: function(context) {
+                            return ' Intensity: ' + context.parsed.y.toFixed(1) + '/10';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            size: 12,
+                            weight: '600'
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    max: 10,
+                    grid: {
+                        color: '#f1f5f9',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        font: {
+                            size: 12
+                        },
+                        padding: 8,
+                        callback: function(value) {
+                            return value.toFixed(0);
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Intensity Level (1-10)',
+                        font: {
+                            size: 12,
+                            weight: '600'
+                        },
+                        padding: {
+                            top: 10
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

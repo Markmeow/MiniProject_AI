@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text-Based Music Recommendation System | University Research Platform</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #06b6d4;
+            --dark-color: #1e293b;
+            --light-bg: #f8fafc;
+            --card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--light-bg);
+            color: var(--dark-color);
+            min-height: 100vh;
+        }
+
+        /* Header Navbar */
+        .navbar-custom {
+            background: white;
+            box-shadow: var(--card-shadow);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color) !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-nav .nav-link {
+            color: var(--dark-color);
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: var(--light-bg);
+            color: var(--primary-color);
+        }
+
+        .navbar-nav .nav-link.active {
+            background: var(--primary-color);
+            color: white !important;
+        }
+
+        /* User Badge */
+        .user-badge {
+            background: var(--light-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.125rem;
+            color: #64748b;
+        }
+
+        /* Analysis Card */
+        .analysis-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: var(--card-shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Intensity Slider */
+        .intensity-control {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--light-bg);
+            border-radius: 0.75rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .slider-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .form-range {
+            height: 8px;
+            cursor: pointer;
+        }
+
+        .form-range::-webkit-slider-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--primary-color);
+        }
+
+        /* Analyze Button */
+        .btn-analyze {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 0.75rem;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1.125rem;
+            color: white;
+            width: 100%;
+            margin-top: 1.5rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-analyze:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        /* Results Section */
+        .results-container {
+            margin-top: 3rem;
+        }
+
+        /* Emotion Hero Card */
+        .emotion-hero {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 3rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        .emotion-hero.joy {
+            background: linear-gradient(135deg, #f59e0b, #eab308);
+        }
+
+        .emotion-hero.sadness {
+            background: linear-gradient(135deg, #06b6d4, #0284c7);
+        }
+
+        .emotion-hero.anger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .emotion-hero.fear {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+
+        .emotion-hero.love {
+            background: linear-gradient(135deg, #ec4899, #db2777);
+        }
+
+        .emotion-hero.surprise {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+        }
+
+        .emotion-hero h2 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .emotion-hero .confidence {
+            font-size: 1.25rem;
+            opacity: 0.9;
+        }
+
+        /* Info Cards */
+        .info-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--card-shadow);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .info-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-card-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--light-bg);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+
+        .info-card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .info-card-content {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        /* Song List */
+        .song-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .song-item {
+            background: var(--light-bg);
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .song-item:hover {
+            border-color: var(--primary-color);
+            background: white;
+        }
+
+        .song-item i {
+            color: var(--primary-color);
+            font-size: 1.25rem;
+        }
+
+        /* Probability Bars */
+        .probability-item {
+            margin-bottom: 1.25rem;
+        }
+
+        .probability-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .probability-label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .probability-value {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 1rem;
+            background: var(--light-bg);
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: var(--primary-color);
+            transition: width 0.6s ease;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .emotion-hero h2 {
+                font-size: 2.5rem;
+            }
+
+            .analysis-card {
+                padding: 1.5rem;
+            }
+
+            .user-badge {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-emoji-smile"></i>
+                Text-Based Music Recommendation System
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if username %}
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">
+                            <i class="bi bi-house-door"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history">
+                            <i class="bi bi-clock-history"></i> History
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="bi bi-graph-up"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/profile">
+                            <i class="bi bi-person-circle"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <span class="user-badge">
+                            <i class="bi bi-person-badge"></i>
+                            {{username}}
+                        </span>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a href="/logout" class="btn btn-outline-danger btn-sm rounded-pill">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>Text-Based Music Recommendation System</h1>
+            <p>Advanced AI-powered emotional intelligence and music recommendation system</p>
+        </div>
+
+        <!-- Analysis Form -->
+        <div class="analysis-card">
+            <form method="POST">
+                <div class="mb-4">
+                    <label for="textInput" class="form-label">
+                        <i class="bi bi-chat-left-text"></i> Share Your Thoughts or Feelings
+                    </label>
+                    <textarea 
+                        name="text" 
+                        id="textInput"
+                        class="form-control" 
+                        rows="5" 
+                        placeholder="Describe what you're feeling right now, or share something on your mind..." 
+                        required></textarea>
+                    <small class="text-muted">Your input will be analyzed using advanced emotion detection algorithms</small>
+                </div>
+
+                <div class="intensity-control">
+                    <div class="slider-header">
+                        <label class="form-label mb-0">
+                            <i class="bi bi-speedometer2"></i> Emotion Intensity Level
+                        </label>
+                        <span class="slider-value">Level: <span id="intensityValue">5</span>/10</span>
+                    </div>
+                    <input 
+                        type="range" 
+                        name="intensity" 
+                        min="1" 
+                        max="10" 
+                        value="5" 
+                        class="form-range" 
+                        id="intensitySlider">
+                    <div class="d-flex justify-content-between mt-2">
+                        <small class="text-muted">Mild</small>
+                        <small class="text-muted">Moderate</small>
+                        <small class="text-muted">Intense</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-analyze">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                    Analyze Emotion
+                </button>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        {% if emotion %}
+        <div class="results-container">
+            
+            <!-- Emotion Hero -->
+            <div class="emotion-hero {{emotion}}">
+                <h2>{{emotion|upper}}</h2>
+                <p class="confidence">Confidence Level: {{confidence}}%</p>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6">
+                    <!-- Personality Insight -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">
+                                <i class="bi bi-lightbulb-fill"></i>
+                            </div>
+                            <h3 class="info-card-title">Personality Insight</h3>
+                        </div>
+                        <div class="info-card-content">
+                            {{personality_info}}
+                        </div>
+                    </div>
+
+                    <!-- AI Insight -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">
+                                <i class="bi bi-chat-quote"></i>
+                            </div>
+                            <h3 class="info-card-title">AI Generated Insight</h3>
+                        </div>
+                        <div class="info-card-content">
+                            {{quote}}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <!-- Songs Matching Mood -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">
+                                <i class="bi bi-music-note-beamed"></i>
+                            </div>
+                            <h3 class="info-card-title">Music Matching Your Mood</h3>
+                        </div>
+                        <div class="song-list">
+                            {% for song in songs_match %}
+                            <div class="song-item">
+                                <i class="bi bi-play-circle-fill"></i>
+                                <span>{{song}}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Songs to Improve Mood -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">
+                                <i class="bi bi-brightness-high"></i>
+                            </div>
+                            <h3 class="info-card-title">Mood Enhancement Playlist</h3>
+                        </div>
+                        <div class="song-list">
+                            {% for song in songs_recovery %}
+                            <div class="song-item">
+                                <i class="bi bi-heart-fill"></i>
+                                <span>{{song}}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emotion Probability -->
+            <div class="info-card mt-4">
+                <div class="info-card-header">
+                    <div class="info-card-icon">
+                        <i class="bi bi-bar-chart-fill"></i>
+                    </div>
+                    <h3 class="info-card-title">Detailed Emotion Analysis</h3>
+                </div>
+                <div class="row">
+                    {% for emotion_name, prob in emotion_probs %}
+                    <div class="col-md-6">
+                        <div class="probability-item">
+                            <div class="probability-header">
+                                <span class="probability-label">{{emotion_name}}</span>
+                                <span class="probability-value">{{ (prob*100)|round(1) }}%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: {{prob*100}}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>&copy; 2026 Text-Based Music Recommendation System | University Research Platform</p>
+        <p>Powered by Rajamangala University of Technology Phra Nakhon</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const slider = document.getElementById("intensitySlider");
+        const output = document.getElementById("intensityValue");
+        
+        slider.oninput = function() {
+            output.textContent = this.value;
+        }
+
+        // Smooth scroll animation for results
+        {% if emotion %}
+        window.addEventListener('load', function() {
+            const results = document.querySelector('.results-container');
+            if (results) {
+                results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+        {% endif %}
+    </script>
+
+</body>
+</html>
